@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import useWorkflowStore from '../store/workflowStore'
+import WorkflowList from './WorkflowList'
 
 const toolbarStyle: React.CSSProperties = {
   display: 'flex',
@@ -81,10 +83,7 @@ function RunSummary() {
           ) : null
         )}
       </div>
-      <button
-        style={makeBtn('#475569')}
-        onClick={clearRunResult}
-      >
+      <button style={makeBtn('#475569')} onClick={clearRunResult}>
         Clear
       </button>
     </>
@@ -92,11 +91,13 @@ function RunSummary() {
 }
 
 function Toolbar() {
+  const [listOpen, setListOpen] = useState(false)
   const workflowName = useWorkflowStore((s) => s.workflowName)
   const setWorkflowName = useWorkflowStore((s) => s.setWorkflowName)
   const addNode = useWorkflowStore((s) => s.addNode)
   const saveWorkflow = useWorkflowStore((s) => s.saveWorkflow)
   const runWorkflow = useWorkflowStore((s) => s.runWorkflow)
+  const resetWorkflow = useWorkflowStore((s) => s.resetWorkflow)
   const isRunning = useWorkflowStore((s) => s.isRunning)
   const isSaving = useWorkflowStore((s) => s.isSaving)
   const workflowId = useWorkflowStore((s) => s.workflowId)
@@ -112,48 +113,61 @@ function Toolbar() {
   const canRun = !!workflowId && !isRunning
 
   return (
-    <div style={toolbarStyle}>
-      <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: -0.5 }}>FlowForge</span>
+    <>
+      <div style={toolbarStyle}>
+        <span style={{ fontWeight: 700, fontSize: 15, letterSpacing: -0.5 }}>FlowForge</span>
 
-      <div style={divider} />
+        <div style={divider} />
 
-      <input
-        style={inputStyle}
-        value={workflowName}
-        onChange={(e) => setWorkflowName(e.target.value)}
-        placeholder="Workflow name"
-      />
+        <button style={makeBtn('#475569')} onClick={resetWorkflow}>
+          New
+        </button>
+        <button style={makeBtn('#475569')} onClick={() => setListOpen(true)}>
+          Load
+        </button>
 
-      <div style={divider} />
+        <div style={divider} />
 
-      <button style={makeBtn('#8b5cf6')} onClick={() => addNode('trigger')}>
-        + Trigger
-      </button>
-      <button style={makeBtn('#3b82f6')} onClick={() => addNode('code')}>
-        + Code
-      </button>
+        <input
+          style={inputStyle}
+          value={workflowName}
+          onChange={(e) => setWorkflowName(e.target.value)}
+          placeholder="Workflow name"
+        />
 
-      <div style={divider} />
+        <div style={divider} />
 
-      <button
-        style={makeBtn(isSaving ? '#64748b' : '#10b981')}
-        onClick={handleSave}
-        disabled={isSaving}
-      >
-        {isSaving ? 'Saving...' : 'Save'}
-      </button>
+        <button style={makeBtn('#8b5cf6')} onClick={() => addNode('trigger')}>
+          + Trigger
+        </button>
+        <button style={makeBtn('#3b82f6')} onClick={() => addNode('code')}>
+          + Code
+        </button>
 
-      <button
-        style={makeBtn(canRun ? '#f59e0b' : '#64748b', canRun ? 'black' : '#94a3b8')}
-        onClick={handleRun}
-        disabled={!canRun}
-        title={!workflowId ? 'Save workflow first' : ''}
-      >
-        {isRunning ? 'Running...' : 'Run'}
-      </button>
+        <div style={divider} />
 
-      <RunSummary />
-    </div>
+        <button
+          style={makeBtn(isSaving ? '#64748b' : '#10b981')}
+          onClick={handleSave}
+          disabled={isSaving}
+        >
+          {isSaving ? 'Saving...' : 'Save'}
+        </button>
+
+        <button
+          style={makeBtn(canRun ? '#f59e0b' : '#64748b', canRun ? 'black' : '#94a3b8')}
+          onClick={handleRun}
+          disabled={!canRun}
+          title={!workflowId ? 'Save workflow first' : ''}
+        >
+          {isRunning ? 'Running...' : 'Run'}
+        </button>
+
+        <RunSummary />
+      </div>
+
+      <WorkflowList open={listOpen} onClose={() => setListOpen(false)} />
+    </>
   )
 }
 

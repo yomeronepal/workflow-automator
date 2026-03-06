@@ -32,4 +32,5 @@ def get_db() -> Generator[Session, None, None]:
 
 def create_tables() -> None:
     """Create all database tables defined in ORM models."""
+    import db.orm_models  # noqa: F401
     Base.metadata.create_all(bind=engine)

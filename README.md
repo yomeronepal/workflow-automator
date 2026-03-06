@@ -27,7 +27,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 | #  | Task                                                        | Status  | Blocked By | Notes |
 |----|-------------------------------------------------------------|---------|------------|-------|
 | 3  | Define Pydantic v2 data models (Node, Edge, Workflow, Run)  | Done    | #1         | 8 models + 2 enums in schemas.py |
-| 4  | Set up SQLAlchemy ORM + SQLite database layer               | Pending | #1, #3     |       |
+| 4  | Set up SQLAlchemy ORM + SQLite database layer               | Done    | #1, #3     | ORM models + full CRUD in db/ |
 | 5  | Build FastAPI REST endpoints (CRUD + Run)                   | Pending | #3, #4     |       |
 
 ### Phase 2 — Execution Engine

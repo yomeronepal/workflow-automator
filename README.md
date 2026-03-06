@@ -13,6 +13,26 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 
 ---
 
+## Estimated Time to Complete
+
+**Total Budget: 6 hours**
+
+| Phase | Description | Time | Tasks |
+|-------|-------------|------|-------|
+| Phase 0 | Project Setup | 20 min | #1, #2 |
+| Phase 1 | Backend Foundation | 50 min | #3, #4, #5 |
+| Phase 2 | Execution Engine | 60 min | #6, #7, #8 |
+| Phase 3 | Frontend Foundation | 30 min | #9, #10 |
+| Phase 4 | Workflow Canvas UI | 60 min | #11, #12, #13 |
+| Phase 5 | Integration & Visualization | 50 min | #14, #15 |
+| Phase 6 | Testing & Polish | 40 min | #16, #17 |
+| Phase 7 | DevOps | 30 min | #18 |
+| **Total** | **Full Project** | **6 hours** | **18 tasks** |
+
+Backend (Phases 1–2) and Frontend (Phases 3–4) run in parallel after Phase 0, converging at Phase 5.
+
+---
+
 ## Project Task Board
 
 ### Phase 0 — Project Setup

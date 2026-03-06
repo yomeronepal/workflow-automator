@@ -43,7 +43,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 | #  | Task                                                | Status  | Blocked By | Notes |
 |----|-----------------------------------------------------|---------|------------|-------|
 | 9  | Set up React + TypeScript + Vite frontend            | Done    | #1         | Vite + React Flow + Zustand + Axios |
-| 10 | Create Zustand store for workflow state management   | Pending | #9         |       |
+| 10 | Create Zustand store for workflow state management   | Done    | #9         | Full CRUD + React Flow integration |
 
 ### Phase 4 — Workflow Canvas UI
 

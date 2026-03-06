@@ -1,7 +1,11 @@
+import WorkflowCanvas from './components/WorkflowCanvas'
+
 function App() {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
-      <h1>FlowForge</h1>
+    <div style={{ width: '100vw', height: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ flex: 1 }}>
+        <WorkflowCanvas />
+      </div>
     </div>
   )
 }

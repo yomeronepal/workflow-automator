@@ -36,7 +36,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 |----|-------------------------------------------------------------------|---------|------------|-------|
 | 6  | Implement topological sort (Kahn's algorithm + cycle detection)   | Done    | #3         | Kahn's algo + cycle/dup/island handling |
 | 7  | Build sandboxed Python code executor (subprocess with timeout)    | Done    | #3         | Subprocess + timeout + error capture |
-| 8  | Implement workflow orchestrator (node-by-node execution + data passing) | Pending | #6, #7     |       |
+| 8  | Implement workflow orchestrator (node-by-node execution + data passing) | Done    | #6, #7     | Data routing + None skip + error propagation |
 
 ### Phase 3 — Frontend Foundation
 

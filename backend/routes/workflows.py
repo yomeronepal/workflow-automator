@@ -1,16 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from db.crud import (
-    create_workflow,
-    delete_workflow,
-    get_run,
-    get_workflow,
-    list_workflows,
-    save_run,
-    update_workflow,
-)
+from db.crud import WorkflowRepository
 from db.database import get_db
+from engine.orchestrator import WorkflowOrchestrator
 from models.schemas import (
     WorkflowCreate,
     WorkflowResponse,
@@ -20,19 +13,59 @@ from models.schemas import (
 router = APIRouter(prefix="/api/workflows", tags=["workflows"])
 
 
+def _get_repo(db: Session = Depends(get_db)) -> WorkflowRepository:
+    """Create a WorkflowRepository from the request session.
+
+    Args:
+        db: Injected database session.
+
+    Returns:
+        WorkflowRepository bound to the session.
+    """
+    return WorkflowRepository(db)
+
+
+def _get_workflow_or_404(
+    workflow_id: str, repo: WorkflowRepository
+) -> WorkflowResponse:
+    """Fetch a workflow or raise 404 if not found.
+
+    Args:
+        workflow_id: Unique workflow identifier.
+        repo: WorkflowRepository instance.
+
+    Returns:
+        The matching WorkflowResponse.
+
+    Raises:
+        HTTPException: 404 if workflow does not exist.
+    """
+    workflow = repo.get(workflow_id)
+    if not workflow:
+        raise HTTPException(
+            status_code=404, detail="Workflow not found"
+        )
+    return workflow
+
+
 @router.get("/", response_model=list[WorkflowResponse])
-def handle_list_workflows(db: Session = Depends(get_db)):
+def handle_list_workflows(
+    repo: WorkflowRepository = Depends(_get_repo),
+):
     """Fetch all saved workflows.
 
     Returns:
         List of all workflow responses ordered by updated_at.
     """
-    return list_workflows(db)
+    return repo.list_all()
 
 
-@router.post("/", response_model=WorkflowResponse, status_code=201)
+@router.post(
+    "/", response_model=WorkflowResponse, status_code=201
+)
 def handle_create_workflow(
-    data: WorkflowCreate, db: Session = Depends(get_db)
+    data: WorkflowCreate,
+    repo: WorkflowRepository = Depends(_get_repo),
 ):
     """Create and persist a new workflow.
 
@@ -42,33 +75,13 @@ def handle_create_workflow(
     Returns:
         The created workflow with generated ID and timestamps.
     """
-    return create_workflow(db, data)
-
-
-def _get_workflow_or_404(
-    workflow_id: str, db: Session
-) -> WorkflowResponse:
-    """Fetch a workflow or raise 404 if not found.
-
-    Args:
-        workflow_id: Unique workflow identifier.
-        db: Active database session.
-
-    Returns:
-        The matching WorkflowResponse.
-
-    Raises:
-        HTTPException: 404 if workflow does not exist.
-    """
-    workflow = get_workflow(db, workflow_id)
-    if not workflow:
-        raise HTTPException(status_code=404, detail="Workflow not found")
-    return workflow
+    return repo.create(data)
 
 
 @router.get("/{workflow_id}", response_model=WorkflowResponse)
 def handle_get_workflow(
-    workflow_id: str, db: Session = Depends(get_db)
+    workflow_id: str,
+    repo: WorkflowRepository = Depends(_get_repo),
 ):
     """Fetch a single workflow by ID.
 
@@ -78,14 +91,14 @@ def handle_get_workflow(
     Returns:
         The matching workflow.
     """
-    return _get_workflow_or_404(workflow_id, db)
+    return _get_workflow_or_404(workflow_id, repo)
 
 
 @router.put("/{workflow_id}", response_model=WorkflowResponse)
 def handle_update_workflow(
     workflow_id: str,
     data: WorkflowCreate,
-    db: Session = Depends(get_db),
+    repo: WorkflowRepository = Depends(_get_repo),
 ):
     """Update an existing workflow.
 
@@ -96,15 +109,18 @@ def handle_update_workflow(
     Returns:
         The updated workflow.
     """
-    updated = update_workflow(db, workflow_id, data)
+    updated = repo.update(workflow_id, data)
     if not updated:
-        raise HTTPException(status_code=404, detail="Workflow not found")
+        raise HTTPException(
+            status_code=404, detail="Workflow not found"
+        )
     return updated
 
 
 @router.delete("/{workflow_id}", status_code=204)
 def handle_delete_workflow(
-    workflow_id: str, db: Session = Depends(get_db)
+    workflow_id: str,
+    repo: WorkflowRepository = Depends(_get_repo),
 ):
     """Delete a workflow by ID.
 
@@ -114,17 +130,18 @@ def handle_delete_workflow(
     Raises:
         HTTPException: 404 if workflow does not exist.
     """
-    deleted = delete_workflow(db, workflow_id)
-    if not deleted:
-        raise HTTPException(status_code=404, detail="Workflow not found")
+    if not repo.delete(workflow_id):
+        raise HTTPException(
+            status_code=404, detail="Workflow not found"
+        )
 
 
 @router.post(
-    "/{workflow_id}/run",
-    response_model=WorkflowRunResult,
+    "/{workflow_id}/run", response_model=WorkflowRunResult
 )
 def handle_run_workflow(
-    workflow_id: str, db: Session = Depends(get_db)
+    workflow_id: str,
+    repo: WorkflowRepository = Depends(_get_repo),
 ):
     """Execute a workflow and return the run result.
 
@@ -134,13 +151,10 @@ def handle_run_workflow(
     Returns:
         Complete execution result with per-node outcomes.
     """
-    workflow = _get_workflow_or_404(workflow_id, db)
-
-    from engine.orchestrator import run_workflow
-    run_result = run_workflow(workflow)
-
-    saved = save_run(db, run_result)
-    return saved
+    workflow = _get_workflow_or_404(workflow_id, repo)
+    orchestrator = WorkflowOrchestrator()
+    run_result = orchestrator.run(workflow)
+    return repo.save_run(run_result)
 
 
 @router.get(
@@ -150,7 +164,7 @@ def handle_run_workflow(
 def handle_get_run(
     workflow_id: str,
     run_id: str,
-    db: Session = Depends(get_db),
+    repo: WorkflowRepository = Depends(_get_repo),
 ):
     """Fetch a specific workflow run result.
 
@@ -164,7 +178,9 @@ def handle_get_run(
     Raises:
         HTTPException: 404 if run does not exist.
     """
-    run = get_run(db, workflow_id, run_id)
+    run = repo.get_run(workflow_id, run_id)
     if not run:
-        raise HTTPException(status_code=404, detail="Run not found")
+        raise HTTPException(
+            status_code=404, detail="Run not found"
+        )
     return run

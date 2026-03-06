@@ -19,14 +19,14 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 
 | #  | Task                                              | Status  | Blocked By | Notes |
 |----|---------------------------------------------------|---------|------------|-------|
-| 1  | Initialize project scaffolding (monorepo)         | Pending | —          |       |
-| 2  | Set up Git repo with .gitignore and initial commit | Pending | —          |       |
+| 1  | Initialize project scaffolding (monorepo)         | Done    | —          | Backend + Frontend + Docker scaffolded |
+| 2  | Set up Git repo with .gitignore and initial commit | Done    | —          |       |
 
 ### Phase 1 — Backend Foundation
 
 | #  | Task                                                        | Status  | Blocked By | Notes |
 |----|-------------------------------------------------------------|---------|------------|-------|
-| 3  | Define Pydantic v2 data models (Node, Edge, Workflow, Run)  | Pending | #1         |       |
+| 3  | Define Pydantic v2 data models (Node, Edge, Workflow, Run)  | Done    | #1         | 8 models + 2 enums in schemas.py |
 | 4  | Set up SQLAlchemy ORM + SQLite database layer               | Pending | #1, #3     |       |
 | 5  | Build FastAPI REST endpoints (CRUD + Run)                   | Pending | #3, #4     |       |
 
@@ -71,7 +71,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 
 | #  | Task                                          | Status  | Blocked By | Notes |
 |----|-----------------------------------------------|---------|------------|-------|
-| 18 | Add Docker Compose setup for local development | Pending | #5, #9     |       |
+| 18 | Add Docker Compose setup for local development | Done    | #5, #9     | Dockerfiles + docker-compose.yml created |
 
 ---
 

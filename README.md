@@ -57,7 +57,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 
 | #  | Task                                                        | Status  | Blocked By     | Notes |
 |----|-------------------------------------------------------------|---------|----------------|-------|
-| 14 | Implement run visualization (color-coded nodes + results)   | Pending | #11, #15       |       |
+| 14 | Implement run visualization (color-coded nodes + results)   | Done    | #11, #15       | Reactive colors + glow + summary + clear |
 | 15 | Wire frontend to backend API (save, load, run workflows)    | Pending | #5, #8, #10, #12 |       |
 
 ### Phase 6 — Testing & Polish

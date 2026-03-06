@@ -1,6 +1,6 @@
-import { memo } from 'react'
 import { Handle, Position, type NodeProps } from 'reactflow'
 import useWorkflowStore from '../store/workflowStore'
+import type { NodeExecutionResult } from '../types'
 
 interface WorkflowNodeData {
   label: string
@@ -16,21 +16,22 @@ const STATUS_COLORS: Record<string, string> = {
   skipped: '#9ca3af',
 }
 
+const STATUS_BG: Record<string, string> = {
+  success: '#f0fdf4',
+  error: '#fef2f2',
+  skipped: '#f9fafb',
+}
+
 const TYPE_BADGES: Record<string, { label: string; color: string }> = {
   trigger: { label: 'TRG', color: '#8b5cf6' },
   code: { label: 'CODE', color: '#3b82f6' },
 }
 
-function getStatusBorder(nodeId: string): string {
-  const result = useWorkflowStore.getState().getNodeResult(nodeId)
-  if (!result) return '2px solid #e5e7eb'
-  return `3px solid ${STATUS_COLORS[result.status] ?? '#e5e7eb'}`
-}
-
-function getStatusDot(nodeId: string): string | null {
-  const result = useWorkflowStore.getState().getNodeResult(nodeId)
-  if (!result) return null
-  return STATUS_COLORS[result.status] ?? null
+function useNodeResult(nodeId: string): NodeExecutionResult | undefined {
+  return useWorkflowStore((s) => {
+    if (!s.runResult) return undefined
+    return s.runResult.node_results.find((r) => r.node_id === nodeId)
+  })
 }
 
 function InputHandles({ names }: { names: string[] }) {
@@ -100,42 +101,72 @@ function TypeBadge({ nodeType }: { nodeType: string }) {
   )
 }
 
+function StatusLabel({ result }: { result: NodeExecutionResult }) {
+  const color = STATUS_COLORS[result.status] ?? '#9ca3af'
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 4,
+        marginTop: 4,
+        fontSize: 10,
+      }}
+    >
+      <span
+        style={{
+          width: 6,
+          height: 6,
+          borderRadius: '50%',
+          background: color,
+        }}
+      />
+      <span style={{ color, fontWeight: 600, textTransform: 'capitalize' }}>
+        {result.status}
+      </span>
+      <span style={{ color: '#94a3b8', marginLeft: 'auto' }}>
+        {result.duration_ms}ms
+      </span>
+    </div>
+  )
+}
+
 function WorkflowNode({ id, type, data }: NodeProps<WorkflowNodeData>) {
-  const statusDot = getStatusDot(id)
+  const result = useNodeResult(id)
+  const statusColor = result ? STATUS_COLORS[result.status] : undefined
+  const bgColor = result ? STATUS_BG[result.status] : 'white'
 
   return (
     <div
       style={{
-        background: 'white',
-        border: getStatusBorder(id),
+        background: bgColor,
+        border: statusColor ? `3px solid ${statusColor}` : '2px solid #e5e7eb',
         borderRadius: 8,
         padding: '8px 14px',
         minWidth: 140,
         fontSize: 13,
         fontFamily: 'system-ui, sans-serif',
-        boxShadow: '0 1px 4px rgba(0,0,0,0.1)',
+        boxShadow: statusColor
+          ? `0 0 8px ${statusColor}40`
+          : '0 1px 4px rgba(0,0,0,0.1)',
         position: 'relative',
+        transition: 'all 0.3s ease',
       }}
     >
       <InputHandles names={data.input_names} />
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 4 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 2 }}>
         <TypeBadge nodeType={type ?? 'code'} />
-        <span style={{ fontWeight: 600, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+        <span
+          style={{
+            fontWeight: 600,
+            overflow: 'hidden',
+            textOverflow: 'ellipsis',
+            whiteSpace: 'nowrap',
+          }}
+        >
           {data.label}
         </span>
-        {statusDot && (
-          <span
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: '50%',
-              background: statusDot,
-              marginLeft: 'auto',
-              flexShrink: 0,
-            }}
-          />
-        )}
       </div>
 
       <div style={{ fontSize: 10, color: '#9ca3af' }}>
@@ -148,9 +179,11 @@ function WorkflowNode({ id, type, data }: NodeProps<WorkflowNodeData>) {
         )}
       </div>
 
+      {result && <StatusLabel result={result} />}
+
       <OutputHandles names={data.output_names} />
     </div>
   )
 }
 
-export default memo(WorkflowNode)
+export default WorkflowNode

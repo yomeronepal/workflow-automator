@@ -42,6 +42,55 @@ const divider: React.CSSProperties = {
   background: '#475569',
 }
 
+const STATUS_DOTS: Record<string, string> = {
+  success: '#22c55e',
+  error: '#ef4444',
+  skipped: '#9ca3af',
+}
+
+function RunSummary() {
+  const runResult = useWorkflowStore((s) => s.runResult)
+  const clearRunResult = useWorkflowStore((s) => s.clearRunResult)
+
+  if (!runResult) return null
+
+  const counts = { success: 0, error: 0, skipped: 0 }
+  for (const nr of runResult.node_results) {
+    if (nr.status in counts) {
+      counts[nr.status as keyof typeof counts] += 1
+    }
+  }
+
+  return (
+    <>
+      <div style={divider} />
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 11 }}>
+        {Object.entries(counts).map(([status, count]) =>
+          count > 0 ? (
+            <span key={status} style={{ display: 'flex', alignItems: 'center', gap: 3 }}>
+              <span
+                style={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: '50%',
+                  background: STATUS_DOTS[status],
+                }}
+              />
+              {count} {status}
+            </span>
+          ) : null
+        )}
+      </div>
+      <button
+        style={makeBtn('#475569')}
+        onClick={clearRunResult}
+      >
+        Clear
+      </button>
+    </>
+  )
+}
+
 function Toolbar() {
   const workflowName = useWorkflowStore((s) => s.workflowName)
   const setWorkflowName = useWorkflowStore((s) => s.setWorkflowName)
@@ -102,6 +151,8 @@ function Toolbar() {
       >
         {isRunning ? 'Running...' : 'Run'}
       </button>
+
+      <RunSummary />
     </div>
   )
 }

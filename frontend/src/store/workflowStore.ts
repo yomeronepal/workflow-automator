@@ -17,6 +17,16 @@ import type {
   NodeExecutionResult,
 } from '../types'
 import apiClient from '../api/client'
+import { showToast } from '../components/Toast'
+
+function extractErrorMessage(err: unknown, fallback: string): string {
+  if (typeof err === 'object' && err !== null && 'response' in err) {
+    const resp = (err as { response?: { data?: { detail?: string } } }).response
+    if (resp?.data?.detail) return resp.data.detail
+  }
+  if (err instanceof Error) return err.message
+  return fallback
+}
 
 function generateId(): string {
   return crypto.randomUUID()
@@ -194,6 +204,10 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
         const resp = await apiClient.post('/workflows/', payload)
         set({ workflowId: resp.data.id })
       }
+      showToast('Workflow saved', 'success')
+    } catch (err) {
+      const msg = extractErrorMessage(err, 'Failed to save workflow')
+      showToast(msg, 'error')
     } finally {
       set({ isSaving: false })
     }
@@ -218,14 +232,35 @@ const useWorkflowStore = create<WorkflowState>((set, get) => ({
   },
 
   runWorkflow: async () => {
-    const { workflowId } = get()
-    if (!workflowId) return
+    const { workflowId, saveWorkflow, rfNodes } = get()
+
+    if (rfNodes.length === 0) {
+      showToast('Add nodes before running', 'error')
+      return
+    }
+
+    if (!workflowId) {
+      await saveWorkflow()
+      if (!get().workflowId) return
+    }
+
     set({ isRunning: true, runResult: null })
     try {
+      const currentId = get().workflowId
       const resp = await apiClient.post<WorkflowRunResult>(
-        `/workflows/${workflowId}/run`
+        `/workflows/${currentId}/run`
       )
       set({ runResult: resp.data })
+
+      const hasError = resp.data.node_results.some((r) => r.status === 'error')
+      if (hasError) {
+        showToast('Workflow completed with errors', 'error')
+      } else {
+        showToast('Workflow executed successfully', 'success')
+      }
+    } catch (err) {
+      const msg = extractErrorMessage(err, 'Failed to run workflow')
+      showToast(msg, 'error')
     } finally {
       set({ isRunning: false })
     }

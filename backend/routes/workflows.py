@@ -156,8 +156,20 @@ def handle_run_workflow(
     Conditional branching via None suppression.
     """
     workflow = _get_workflow_or_404(workflow_id, repo)
+
+    if not workflow.nodes:
+        raise HTTPException(
+            status_code=400,
+            detail="Workflow has no nodes to execute",
+        )
+
+    from engine.graph import CycleDetectedError
     orchestrator = WorkflowOrchestrator()
-    run_result = orchestrator.run(workflow)
+    try:
+        run_result = orchestrator.run(workflow)
+    except CycleDetectedError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
     return repo.save_run(run_result)
 
 

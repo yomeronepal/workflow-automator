@@ -64,8 +64,8 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 
 | #  | Task                                                              | Status  | Blocked By | Notes |
 |----|-------------------------------------------------------------------|---------|------------|-------|
-| 16 | End-to-end test: Trigger → Router → Conditional Outputs scenario  | Pending | #14, #15   |       |
-| 17 | Add error handling, edge cases, and UX polish                     | Pending | #16        |       |
+| 16 | End-to-end test: Trigger → Router → Conditional Outputs scenario  | Done    | #14, #15   | Both branches verified + persistence |
+| 17 | Add error handling, edge cases, and UX polish                     | Done    | #16        | Toasts + Ctrl+S + auto-save + error guards |
 
 ### Phase 7 — DevOps
 

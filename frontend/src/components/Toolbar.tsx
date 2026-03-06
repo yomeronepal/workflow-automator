@@ -110,7 +110,9 @@ function Toolbar() {
     runWorkflow().catch(console.error)
   }
 
-  const canRun = !!workflowId && !isRunning
+  const rfNodes = useWorkflowStore((s) => s.rfNodes)
+  const hasNodes = rfNodes.length > 0
+  const canRun = hasNodes && !isRunning
 
   return (
     <>
@@ -158,7 +160,7 @@ function Toolbar() {
           style={makeBtn(canRun ? '#f59e0b' : '#64748b', canRun ? 'black' : '#94a3b8')}
           onClick={handleRun}
           disabled={!canRun}
-          title={!workflowId ? 'Save workflow first' : ''}
+          title={!hasNodes ? 'Add nodes first' : ''}
         >
           {isRunning ? 'Running...' : 'Run'}
         </button>

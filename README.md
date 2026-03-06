@@ -49,7 +49,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 
 | #  | Task                                                     | Status  | Blocked By | Notes |
 |----|----------------------------------------------------------|---------|------------|-------|
-| 11 | Build React Flow canvas with custom node components      | Pending | #9, #10    |       |
+| 11 | Build React Flow canvas with custom node components      | Done    | #9, #10    | Custom nodes + dynamic handles + minimap |
 | 12 | Build toolbar (Add Node, Save, Run buttons)              | Pending | #10        |       |
 | 13 | Build node configuration sidebar with code editor        | Pending | #11        |       |
 

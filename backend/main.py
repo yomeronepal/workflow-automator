@@ -9,6 +9,8 @@ from routes.workflows import router as workflows_router
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Manage application lifespan events."""
+    from db.database import create_tables
+    create_tables()
     print("FlowForge backend starting...")
     yield
 

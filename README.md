@@ -28,7 +28,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 |----|-------------------------------------------------------------|---------|------------|-------|
 | 3  | Define Pydantic v2 data models (Node, Edge, Workflow, Run)  | Done    | #1         | 8 models + 2 enums in schemas.py |
 | 4  | Set up SQLAlchemy ORM + SQLite database layer               | Done    | #1, #3     | ORM models + full CRUD in db/ |
-| 5  | Build FastAPI REST endpoints (CRUD + Run)                   | Pending | #3, #4     |       |
+| 5  | Build FastAPI REST endpoints (CRUD + Run)                   | Done    | #3, #4     | 7 endpoints + auto table creation |
 
 ### Phase 2 — Execution Engine
 
@@ -42,7 +42,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 
 | #  | Task                                                | Status  | Blocked By | Notes |
 |----|-----------------------------------------------------|---------|------------|-------|
-| 9  | Set up React + TypeScript + Vite frontend            | Pending | #1         |       |
+| 9  | Set up React + TypeScript + Vite frontend            | Done    | #1         | Vite + React Flow + Zustand + Axios |
 | 10 | Create Zustand store for workflow state management   | Pending | #9         |       |
 
 ### Phase 4 — Workflow Canvas UI

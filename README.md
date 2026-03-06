@@ -51,7 +51,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 |----|----------------------------------------------------------|---------|------------|-------|
 | 11 | Build React Flow canvas with custom node components      | Done    | #9, #10    | Custom nodes + dynamic handles + minimap |
 | 12 | Build toolbar (Add Node, Save, Run buttons)              | Done    | #10        | Name input + Add Trigger/Code + Save + Run |
-| 13 | Build node configuration sidebar with code editor        | Pending | #11        |       |
+| 13 | Build node configuration sidebar with code editor        | Done    | #11        | CodeMirror 6 + handle editor + result panel |
 
 ### Phase 5 — Integration & Visualization
 

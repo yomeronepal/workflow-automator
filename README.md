@@ -34,7 +34,7 @@ A visual workflow builder with a React + React Flow frontend and FastAPI + Pytho
 
 | #  | Task                                                              | Status  | Blocked By | Notes |
 |----|-------------------------------------------------------------------|---------|------------|-------|
-| 6  | Implement topological sort (Kahn's algorithm + cycle detection)   | Pending | #3         |       |
+| 6  | Implement topological sort (Kahn's algorithm + cycle detection)   | Done    | #3         | Kahn's algo + cycle/dup/island handling |
 | 7  | Build sandboxed Python code executor (subprocess with timeout)    | Pending | #3         |       |
 | 8  | Implement workflow orchestrator (node-by-node execution + data passing) | Pending | #6, #7     |       |
 

@@ -40,8 +40,13 @@ class GraphResolver:
         self.adjacency = {n.id: [] for n in self.nodes}
         self.in_degree = {n.id: 0 for n in self.nodes}
 
+        node_ids = set(self.adjacency.keys())
         seen: set[tuple[str, str]] = set()
         for edge in self.edges:
+            if edge.source_node_id not in node_ids:
+                continue
+            if edge.target_node_id not in node_ids:
+                continue
             pair = (edge.source_node_id, edge.target_node_id)
             if pair in seen:
                 continue

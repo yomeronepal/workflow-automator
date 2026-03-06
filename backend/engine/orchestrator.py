@@ -47,6 +47,26 @@ class WorkflowOrchestrator:
         """
         return {node.id: node for node in nodes}
 
+    def _filter_stale_edges(
+        self,
+        edges: list[EdgeDefinition],
+        node_map: dict[str, NodeDefinition],
+    ) -> list[EdgeDefinition]:
+        """Remove edges that reference non-existent nodes.
+
+        Args:
+            edges: All edge definitions from the workflow.
+            node_map: Lookup dict of valid node IDs.
+
+        Returns:
+            List of edges where both source and target exist.
+        """
+        return [
+            e for e in edges
+            if e.source_node_id in node_map
+            and e.target_node_id in node_map
+        ]
+
     def _build_input_map(
         self, edges: list[EdgeDefinition]
     ) -> dict[str, list[EdgeDefinition]]:
@@ -162,11 +182,15 @@ class WorkflowOrchestrator:
         self.outputs = {}
         self.results = []
 
-        resolver = GraphResolver(workflow.nodes, workflow.edges)
+        node_map = self._build_node_map(workflow.nodes)
+        valid_edges = self._filter_stale_edges(
+            workflow.edges, node_map
+        )
+
+        resolver = GraphResolver(workflow.nodes, valid_edges)
         sorted_ids = resolver.sort()
 
-        node_map = self._build_node_map(workflow.nodes)
-        input_map = self._build_input_map(workflow.edges)
+        input_map = self._build_input_map(valid_edges)
 
         for node_id in sorted_ids:
             node = node_map[node_id]

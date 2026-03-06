@@ -48,67 +48,66 @@ def _get_workflow_or_404(
     return workflow
 
 
-@router.get("/", response_model=list[WorkflowResponse])
+@router.get(
+    "/",
+    response_model=list[WorkflowResponse],
+    summary="List all workflows",
+    responses={200: {"description": "List of workflows ordered by last updated"}},
+)
 def handle_list_workflows(
     repo: WorkflowRepository = Depends(_get_repo),
 ):
-    """Fetch all saved workflows.
-
-    Returns:
-        List of all workflow responses ordered by updated_at.
-    """
+    """Fetch all saved workflows ordered by most recently updated."""
     return repo.list_all()
 
 
 @router.post(
-    "/", response_model=WorkflowResponse, status_code=201
+    "/",
+    response_model=WorkflowResponse,
+    status_code=201,
+    summary="Create a workflow",
+    responses={201: {"description": "Workflow created successfully"}},
 )
 def handle_create_workflow(
     data: WorkflowCreate,
     repo: WorkflowRepository = Depends(_get_repo),
 ):
-    """Create and persist a new workflow.
-
-    Args:
-        data: Workflow definition with name, nodes, and edges.
-
-    Returns:
-        The created workflow with generated ID and timestamps.
-    """
+    """Create and persist a new workflow with nodes and edges."""
     return repo.create(data)
 
 
-@router.get("/{workflow_id}", response_model=WorkflowResponse)
+@router.get(
+    "/{workflow_id}",
+    response_model=WorkflowResponse,
+    summary="Get a workflow",
+    responses={
+        200: {"description": "Workflow found"},
+        404: {"description": "Workflow not found"},
+    },
+)
 def handle_get_workflow(
     workflow_id: str,
     repo: WorkflowRepository = Depends(_get_repo),
 ):
-    """Fetch a single workflow by ID.
-
-    Args:
-        workflow_id: Unique workflow identifier.
-
-    Returns:
-        The matching workflow.
-    """
+    """Fetch a single workflow by its unique ID."""
     return _get_workflow_or_404(workflow_id, repo)
 
 
-@router.put("/{workflow_id}", response_model=WorkflowResponse)
+@router.put(
+    "/{workflow_id}",
+    response_model=WorkflowResponse,
+    summary="Update a workflow",
+    responses={
+        200: {"description": "Workflow updated"},
+        404: {"description": "Workflow not found"},
+    },
+)
 def handle_update_workflow(
     workflow_id: str,
     data: WorkflowCreate,
     repo: WorkflowRepository = Depends(_get_repo),
 ):
-    """Update an existing workflow.
-
-    Args:
-        workflow_id: ID of the workflow to update.
-        data: New workflow data.
-
-    Returns:
-        The updated workflow.
-    """
+    """Update an existing workflow's name, nodes, and edges."""
     updated = repo.update(workflow_id, data)
     if not updated:
         raise HTTPException(
@@ -117,19 +116,20 @@ def handle_update_workflow(
     return updated
 
 
-@router.delete("/{workflow_id}", status_code=204)
+@router.delete(
+    "/{workflow_id}",
+    status_code=204,
+    summary="Delete a workflow",
+    responses={
+        204: {"description": "Workflow deleted"},
+        404: {"description": "Workflow not found"},
+    },
+)
 def handle_delete_workflow(
     workflow_id: str,
     repo: WorkflowRepository = Depends(_get_repo),
 ):
-    """Delete a workflow by ID.
-
-    Args:
-        workflow_id: ID of the workflow to delete.
-
-    Raises:
-        HTTPException: 404 if workflow does not exist.
-    """
+    """Delete a workflow by its ID."""
     if not repo.delete(workflow_id):
         raise HTTPException(
             status_code=404, detail="Workflow not found"
@@ -137,19 +137,23 @@ def handle_delete_workflow(
 
 
 @router.post(
-    "/{workflow_id}/run", response_model=WorkflowRunResult
+    "/{workflow_id}/run",
+    response_model=WorkflowRunResult,
+    summary="Execute a workflow",
+    responses={
+        200: {"description": "Workflow executed with per-node results"},
+        404: {"description": "Workflow not found"},
+    },
 )
 def handle_run_workflow(
     workflow_id: str,
     repo: WorkflowRepository = Depends(_get_repo),
 ):
-    """Execute a workflow and return the run result.
+    """Execute a workflow through the DAG engine and return run results.
 
-    Args:
-        workflow_id: ID of the workflow to execute.
-
-    Returns:
-        Complete execution result with per-node outcomes.
+    Nodes execute in topological order. Trigger nodes emit
+    payloads, code nodes run in sandboxed subprocesses.
+    Conditional branching via None suppression.
     """
     workflow = _get_workflow_or_404(workflow_id, repo)
     orchestrator = WorkflowOrchestrator()
@@ -160,24 +164,18 @@ def handle_run_workflow(
 @router.get(
     "/{workflow_id}/runs/{run_id}",
     response_model=WorkflowRunResult,
+    summary="Get a run result",
+    responses={
+        200: {"description": "Run result found"},
+        404: {"description": "Run not found"},
+    },
 )
 def handle_get_run(
     workflow_id: str,
     run_id: str,
     repo: WorkflowRepository = Depends(_get_repo),
 ):
-    """Fetch a specific workflow run result.
-
-    Args:
-        workflow_id: ID of the parent workflow.
-        run_id: ID of the run to fetch.
-
-    Returns:
-        The matching run result.
-
-    Raises:
-        HTTPException: 404 if run does not exist.
-    """
+    """Fetch a specific workflow execution run result."""
     run = repo.get_run(workflow_id, run_id)
     if not run:
         raise HTTPException(

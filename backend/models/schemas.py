@@ -48,14 +48,41 @@ class NodeDefinition(BaseModel):
         config: Extra configuration, e.g. trigger payload.
     """
 
-    id: str = Field(default_factory=generate_id)
-    type: NodeType = NodeType.CODE
-    label: str = "New Node"
-    python_code: str = ""
-    input_names: list[str] = Field(default_factory=list)
-    output_names: list[str] = Field(default_factory=lambda: ["output"])
-    position: Position = Field(default_factory=Position)
-    config: dict = Field(default_factory=dict)
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "id": "node-1",
+                    "type": "trigger",
+                    "label": "Start",
+                    "python_code": "",
+                    "input_names": [],
+                    "output_names": ["data"],
+                    "position": {"x": 100, "y": 200},
+                    "config": {"payload": {"score": 75}},
+                },
+                {
+                    "id": "node-2",
+                    "type": "code",
+                    "label": "Router",
+                    "python_code": "def execute(inputs):\n    return {\"result\": inputs[\"data\"]}",
+                    "input_names": ["data"],
+                    "output_names": ["result"],
+                    "position": {"x": 400, "y": 200},
+                    "config": {},
+                },
+            ]
+        }
+    }
+
+    id: str = Field(default_factory=generate_id, description="Unique node identifier")
+    type: NodeType = Field(default=NodeType.CODE, description="Node type: trigger or code")
+    label: str = Field(default="New Node", description="Display name on the canvas")
+    python_code: str = Field(default="", description="User Python code with execute(inputs) function")
+    input_names: list[str] = Field(default_factory=list, description="Named input handles")
+    output_names: list[str] = Field(default_factory=lambda: ["output"], description="Named output handles")
+    position: Position = Field(default_factory=Position, description="Canvas x/y coordinates")
+    config: dict = Field(default_factory=dict, description="Extra config, e.g. trigger payload")
 
 
 class EdgeDefinition(BaseModel):
@@ -69,11 +96,25 @@ class EdgeDefinition(BaseModel):
         target_handle: Input handle name on the target node.
     """
 
-    id: str = Field(default_factory=generate_id)
-    source_node_id: str
-    source_handle: str
-    target_node_id: str
-    target_handle: str
+    model_config = {
+        "json_schema_extra": {
+            "examples": [
+                {
+                    "id": "edge-1",
+                    "source_node_id": "node-1",
+                    "source_handle": "data",
+                    "target_node_id": "node-2",
+                    "target_handle": "data",
+                }
+            ]
+        }
+    }
+
+    id: str = Field(default_factory=generate_id, description="Unique edge identifier")
+    source_node_id: str = Field(description="ID of the upstream node")
+    source_handle: str = Field(description="Output handle name on the source")
+    target_node_id: str = Field(description="ID of the downstream node")
+    target_handle: str = Field(description="Input handle name on the target")
 
 
 class WorkflowCreate(BaseModel):
@@ -85,9 +126,9 @@ class WorkflowCreate(BaseModel):
         edges: List of edge connections between nodes.
     """
 
-    name: str = "Untitled Workflow"
-    nodes: list[NodeDefinition] = Field(default_factory=list)
-    edges: list[EdgeDefinition] = Field(default_factory=list)
+    name: str = Field(default="Untitled Workflow", description="Human-readable workflow name")
+    nodes: list[NodeDefinition] = Field(default_factory=list, description="List of node definitions")
+    edges: list[EdgeDefinition] = Field(default_factory=list, description="List of edge connections")
 
 
 class WorkflowResponse(WorkflowCreate):
@@ -99,9 +140,15 @@ class WorkflowResponse(WorkflowCreate):
         updated_at: Timestamp of the last modification.
     """
 
-    id: str = Field(default_factory=generate_id)
-    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    id: str = Field(default_factory=generate_id, description="Unique workflow identifier")
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        description="Timestamp when the workflow was created",
+    )
+    updated_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        description="Timestamp of the last modification",
+    )
 
 
 class NodeExecutionResult(BaseModel):
@@ -117,11 +164,11 @@ class NodeExecutionResult(BaseModel):
         duration_ms: Wall-clock execution time in milliseconds.
     """
 
-    node_id: str
-    status: ExecutionStatus = ExecutionStatus.SUCCESS
-    output_data: dict | None = None
-    stderr: str | None = None
-    duration_ms: float = 0.0
+    node_id: str = Field(description="ID of the executed node")
+    status: ExecutionStatus = Field(default=ExecutionStatus.SUCCESS, description="Execution outcome")
+    output_data: dict | None = Field(default=None, description="Output data keyed by handle name")
+    stderr: str | None = Field(default=None, description="Captured stderr output")
+    duration_ms: float = Field(default=0.0, description="Execution time in milliseconds")
 
 
 class WorkflowRunResult(BaseModel):
@@ -136,11 +183,14 @@ class WorkflowRunResult(BaseModel):
         node_results: Per-node execution outcomes.
     """
 
-    run_id: str = Field(default_factory=generate_id)
-    workflow_id: str
-    status: ExecutionStatus = ExecutionStatus.SUCCESS
-    started_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-    completed_at: datetime | None = None
+    run_id: str = Field(default_factory=generate_id, description="Unique run identifier")
+    workflow_id: str = Field(description="ID of the executed workflow")
+    status: ExecutionStatus = Field(default=ExecutionStatus.SUCCESS, description="Overall run status")
+    started_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc),
+        description="Execution start timestamp",
+    )
+    completed_at: datetime | None = Field(default=None, description="Execution end timestamp")
     node_results: list[NodeExecutionResult] = Field(
-        default_factory=list
+        default_factory=list, description="Per-node execution outcomes"
     )
